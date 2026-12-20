@@ -11,15 +11,47 @@ const { name, words } = Astro.props;
 ---
 
 <section class="grid border-b border-line md:grid-cols-[21rem_1fr]">
- <div class="flex border-b border-line p-[var(--gutter)] md:border-b-0">
-    <div class="relative min-h-72 flex-1">
+ <div class="profile-wrapper group relative flex border-b border-line p-[var(--gutter)] md:border-b-0">
+    <div class="profile-frame group relative min-h-72 flex-1">
       <Image
         src={profile}
         alt={`Foto ${name}`}
         width={640}
-        class="absolute inset-0 h-full w-full border border-line object-cover"
+        class="absolute inset-0 h-full w-full border border-line object-cover grayscale transition-all duration-500 ease-out hover:scale-101"
         loading="eager"
       />
+
+     <!-- Floating Identity Card -->
+      <div class="identity-card" aria-hidden="true">
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <h3 class="font-semibold text-fg whitespaca-nowrap">
+              Depok, Indonesia
+            </h3>
+            <!-- <p class="mt-1 text-sm text-muted"> -->
+            <!--   #Alumni {alumni} -->
+            <!-- </p> -->
+          </div>
+
+          <span class="shrink-0 whitespace-nowrap border bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] border-accent px-2 py-1 font-mono text-xs font-semibold text-accent">
+            Open to Work
+          </span>
+        </div>
+
+        <!-- Corner Markers -->
+        <span class="card-corner top-left"></span>
+        <span class="card-corner top-right"></span>
+        <span class="card-corner bottom-left"></span>
+        <span class="card-corner bottom-right"></span>
+      </div>
+
+      <!-- Decorative Pointer -->
+      <div class="identity-pointer" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 2.5L19.5 14l-7 .8-3.5 6.2L5 2.5Z" />
+        </svg>
+      </div>
+
     </div>
   </div>
 
@@ -102,6 +134,7 @@ const { name, words } = Astro.props;
     background: var(--accent);
     animation: blink 1s step-end infinite;
   }
+
   @keyframes blink {
     50% { opacity: 0; }
   }
@@ -111,6 +144,118 @@ const { name, words } = Astro.props;
     transform-origin: 70% 70%;
     animation: wave 2.4s ease-in-out 1s infinite;
   }
+
+  .profile-wrapper {
+    isolation: isolate;
+  }
+
+  .identity-card {
+    position: absolute;
+    z-index: 5;
+
+    /* Posisi bawah kiri */
+    top: calc(100% + 1.5rem);
+    left: 150;
+    bottom: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+
+    width: max-content;
+    min-width: 200px;
+    max-width: calc(100vw - 2rem);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+
+    transition:
+      opacity 250ms ease,
+      transform 250ms ease,
+      visibility 250ms ease;
+
+    pointer-events: none;
+  }
+
+  /* Corner markers */
+  .card-corner {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+  }
+
+  .top-left {
+    top: -3px;
+    left: -3px;
+  }
+
+  .top-right {
+    top: -3px;
+    right: -3px;
+  }
+
+  .bottom-left {
+    bottom: -3px;
+    left: -3px;
+  }
+
+  .bottom-right {
+    bottom: -3px;
+    right: -3px;
+  }
+
+  /* Decorative cursor */
+  .identity-pointer {
+    position: absolute;
+    z-index: 6;
+
+    width: 24px;
+    height: 24px;
+    color: var(--accent);
+
+    top: calc(100% + 0.1rem);
+    left: 120;
+    right: auto;
+
+    opacity: 0;
+    transform: translateY(-8px) rotate(deg);
+
+    transition:
+      opacity 250ms ease,
+      transform 250ms ease;
+
+    pointer-events: none;
+  }
+
+  .identity-pointer svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1px 2px var(--bg));
+  }
+
+/* Hover */
+@media (hover: hover) and (pointer: fine) {
+  .profile-wrapper:hover .identity-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .profile-wrapper:hover .identity-pointer {
+    opacity: 1;
+    transform: translateY(0) rotate(140deg);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .identity-card,
+  .identity-pointer {
+    transition: none;
+  }
+}
+
   @keyframes wave {
     0%, 60%, 100% { transform: rotate(0); }
     10%, 30% { transform: rotate(14deg); }
