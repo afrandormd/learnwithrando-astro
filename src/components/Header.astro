@@ -24,7 +24,7 @@ const pathname = Astro.url.pathname;
           <a
             href={item.href}
             aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
-            class="rounded-lg px-3 py-2 text-muted transition hover:text-fg aria-[current=page]:text-accent"
+            class="border-r border-line px-3 py-2 text-muted transition hover:text-fg aria-[current=page]:text-accent"
           >
             {item.label}
           </a>
