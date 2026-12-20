@@ -5,8 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   // WAJIB diisi: dipakai untuk sitemap dan canonical URL (SEO)
-  site: 'https://learnwithrando.pages.dev',
-
+  site: 'https://learnwithrando-astro.vercel.app',
+  build: {
+    inlineStylesheets: 'always',
+  },
   integrations: [
     starlight({
       title: 'LearnWithRando',
