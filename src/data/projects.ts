@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import projectSatu from '../assets/profile.jpg';
+import foliora from '../assets/projects/foliora.png';
+import spbuBackend from '../assets/projects/spbu-restful-api.png';
 
 export interface Project {
   title: string;
@@ -12,18 +14,18 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: 'Project Satu',
+    title: 'Foliora: Career Toolkit',
     desc: 'Deskripsi singkat: masalah apa yang diselesaikan.',
-    tags: ['TypeScript', 'Astro'],
+    tags: ['React', 'Express', 'MongoDB', 'Vercel'],
     href: 'https://github.com/username-lo/project-satu',
-    image: projectSatu,
+    image: foliora,
     label: 'project-satu.dev',
   },
   {
-    title: 'Project Dua',
+    title: 'SPBU Management System: RESTful API',
     desc: 'Deskripsi singkat project kedua.',
-    tags: ['Python', 'FastAPI'],
-    image: projectSatu,
+    tags: ['Express', 'Prisma ORM', 'MySQL', 'OpenAPI'],
+    image: spbuBackend,
     href: 'https://github.com/username-lo/project-dua',
     label: 'project-dua.dev',
   },

@@ -1,9 +1,73 @@
 ---
-const siteName = 'LearnWithRando'
+import { siGithub, siRss, siGmail } from 'simple-icons/icons';
+
+const siteName = 'LearnWithRando';
+
+const navigation = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'Wiki', href: '/wiki/' },
+  { label: 'Cheatsheets', href: '/cheatsheets/' },
+];
 ---
 
 <footer class="mx-auto max-w-site border border-line py-2">
-  <div class="mx-auto max-w-5xl px-6 py-8 text-sm text-muted">
-    © {new Date().getFullYear()} {siteName}. Dibangun dengan Astro.
+ <div class="grid grid-cols-1 gap-6 px-6 py-4 sm:grid-cols-[1fr_auto] sm:gap-8">
+
+    <!-- Left Section -->
+    <div class="flex flex-col justify-between gap-8">
+      <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {navigation.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm text-muted transition-colors hover:text-fg"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <p class="text-sm text-muted">
+        © {new Date().getFullYear()} {siteName}
+      </p>
+    </div>
+
+    <!-- Right Section -->
+    <div class="flex items-end justify-start gap-6 sm:justify-end">
+      <!-- GitHub -->
+      <a
+        href="https://github.com/afrandormd"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+        class="text-muted transition-colors hover:text-fg"
+      >
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d={siGithub.path} />
+        </svg>
+      </a>
+
+      <!-- Mail -->
+      <a
+        href="mailto:afrandormd@gmail.com"
+        aria-label="Email"
+        class="text-muted transition-colors hover:text-fg"
+      >
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d={siGmail.path} />
+        </svg>
+      </a>
+
+      <!-- RSS -->
+      <a
+        href="/rss.xml"
+        aria-label="RSS Feed"
+        class="text-muted transition-colors hover:text-fg"
+      >
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d={siRss.path} />
+        </svg>
+      </a>
+    </div>
   </div>
 </footer>
