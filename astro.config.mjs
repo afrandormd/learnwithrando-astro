@@ -21,7 +21,7 @@ export default defineConfig({
         './src/styles/starlight.css',
       ],
       sidebar: [
-        { label: 'Beranda', link: '/' },
+        { label: 'Home', link: '/' },
         {
           label: 'Wiki',
           items: [{ autogenerate: { directory: 'wiki' } }],
