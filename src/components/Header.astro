@@ -1,0 +1,110 @@
+---
+const siteName = 'LearnWithRando';
+
+const nav = [
+  { href: '/wiki/', label: 'Wiki' },
+  { href: '/cheatsheets/', label: 'Cheatsheets' },
+  { href: '/blog/', label: 'Blog' },
+];
+
+const pathname = Astro.url.pathname;
+---
+
+
+<header class="sticky top-0 z-10 bg-bg/80 backdrop-blur">
+  <nav class="mx-auto flex max-w-site items-center justify-between gap-3 border-x border-b border-line py-2 pr-[var(--gutter)] pl-[var(--gutter)] lg:pl-[calc(var(--ruler-w)+var(--gutter))]">
+    <a href="/" class="shrink-0 font-heading text-lg font-extrabold tracking-tight">
+      {siteName}
+    </a>
+
+    <div class="flex items-center gap-1 text-sm font-semibold">
+      <!-- Link menu: hanya tampil di md ke atas -->
+      <div class="hidden items-center gap-1 md:flex">
+        {nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+            class="rounded-lg px-3 py-2 text-muted transition hover:text-fg aria-[current=page]:text-accent"
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Ganti tema"
+        class="ml-2 cursor-pointer rounded-lg border border-line px-3 py-2 transition hover:bg-surface"
+      >
+        <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+      </button>
+
+      <!-- Tombol hamburger: hanya tampil di bawah md -->
+      <button
+        id="menu-toggle"
+        type="button"
+        aria-label="Buka menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="group cursor-pointer rounded-lg border border-line px-3 py-2 transition hover:bg-surface md:hidden"
+      >
+        <span class="group-aria-expanded:hidden">☰</span>
+        <span class="hidden group-aria-expanded:inline">✕</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menu mobile -->
+  <div id="mobile-menu" class="hidden md:hidden">
+    <div class="mx-auto max-w-site border-x border-b border-line bg-bg">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+          class="block border-b border-line px-[var(--gutter)] py-4 font-semibold text-muted transition last:border-b-0 hover:bg-surface hover:text-fg aria-[current=page]:text-accent"
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<style>
+  :global([data-theme='light']) .icon-sun,
+  :global([data-theme='dark']) .icon-moon {
+    display: none;
+  }
+</style>
+
+<script>
+  // Ganti tema
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('starlight-theme', next);
+  });
+
+  // Menu mobile
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  function setMenu(open: boolean) {
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    menu?.classList.toggle('hidden', !open);
+  }
+
+  toggle?.addEventListener('click', () => {
+    setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  // Tutup dengan Escape atau setelah klik salah satu link
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+</script>
+
+

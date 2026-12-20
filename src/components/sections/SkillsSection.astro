@@ -1,0 +1,121 @@
+---
+import type { Skill } from '../../data/skills';
+
+interface Props {
+  title: string;
+  skills: Skill[];
+  speed?: number; // detik per logo, makin besar makin lambat
+}
+
+const { title, skills, speed = 4 } = Astro.props;
+
+// Ulang daftar sampai cukup lebar, supaya nggak ada celah kosong di layar lebar
+const copies = Math.max(1, Math.ceil(14 / skills.length));
+const row = Array.from({ length: copies }).flatMap(() => skills);
+const duration = row.length * speed;
+
+// Warna brand yang terlalu gelap (hitam, navy) diganti warna teks biasa
+function tone(hex: string) {
+  const n = parseInt(hex, 16);
+  const lum = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return lum > 60 ? `#${hex}` : 'var(--fg)';
+}
+---
+
+<section class="grid border-b border-line md:grid-cols-[15rem_minmax(0,1fr)]" aria-label={title}>
+  <div class="flex items-center border-b border-line p-[var(--gutter)] md:border-r md:border-b-0">
+    <h2 class="text-md font-semibold leading-snug md:max-w-[10rem]">Tech Stack & Tools</h2>
+  </div>
+
+  <div class="marquee" style={`--duration:${duration}s`}>
+    <div class="track">
+      {[0, 1].map((g) => (
+        <ul class="group" aria-hidden={g === 1 ? 'true' : undefined}>
+          {row.map((s) => (
+            <li class="item" style={`--brand:${tone(s.hex)}`}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={s.path} />
+              </svg>
+              <span>{s.name}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee {
+    display: flex;
+    overflow: hidden;
+    /* Ujung kiri-kanan memudar */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    animation: scroll var(--duration) linear infinite;
+  }
+
+  /* Berhenti saat di-hover */
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .group {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 13rem;
+    min-height: 5rem;
+    border-right: 1px solid var(--line);
+    color: var(--muted);
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+
+  .item svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    transition: color 0.2s;
+  }
+
+  .item:hover {
+    color: var(--fg);
+  }
+  .item:hover svg {
+    color: var(--brand);
+  }
+
+  /* Pengguna yang mematikan animasi: tanpa gerak, bisa digeser manual */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      overflow-x: auto;
+      mask-image: none;
+    }
+    .track {
+      animation: none;
+    }
+    .group[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>

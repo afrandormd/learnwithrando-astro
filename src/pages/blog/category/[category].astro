@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WritingSection from '../../../components/sections/WritingSection.astro';
+import CategoryFilter from '../../../components/CategoryFilter.astro';
+import { getPosts, getCategories, slugify } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const categories = getCategories(posts);
+
+  return categories.map((category) => ({
+    params: { category: category.slug },
+    props: {
+      category,
+      categories,
+      total: posts.length,
+      posts: posts.filter(
+        (p) => p.data.category && slugify(p.data.category) === category.slug
+      ),
+    },
+  }));
+}
+
+const { category, categories, total, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Blog: ${category.name}`}
+  description={`Tulisan dengan kategori ${category.name}.`}
+>
+  <WritingSection
+    posts={posts}
+    title={category.name}
+    description={`${posts.length} tulisan dalam kategori ini.`}
+    limit={posts.length}
+    heading="h1"
+    viewAll={false}
+  >
+    <CategoryFilter
+      slot="filters"
+      categories={categories}
+      total={total}
+      active={category.slug}
+    />
+  </WritingSection>
+</BaseLayout>

@@ -1,16 +1,42 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/sections/HeroSection.astro';
+import ServicesSection from '../components/sections/ServicesSection.astro';
+import ProjectsSection from '../components/sections/ProjectsSection.astro';
+import SkillsSection from '../components/sections/SkillsSection.astro';
+import GithubActivitySection from '../components/sections/GithubActivitySection.astro';
+import WritingSection from '../components/sections/WritingSection.astro';
+import SectionDivider from '../components/SectionDivider.astro';
+import { services } from '../data/services';
+import { skills } from '../data/skills';
+import { projects } from '../data/projects';
+import { getPosts, getCategories } from '../lib/blog';
+
+const words = ['build products', 'write tutorials', 'share what I learn'];
+const posts = await getPosts();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Beranda" description="Portfolio, wiki, dan cheatsheet pribadi gue.">
+  <HeroSection name="Afrando" words={words} />
+  <SectionDivider />
+  <ServicesSection
+    title="How I Can Help"
+    description="Self-taught, eight years shipping software for teams in the US and Australia. These days I mostly help people put AI to work."
+    items={services}
+    ctaText="Butuh bantuan salah satunya? Yuk ngobrol."
+    ctaLabel="Work with me"
+    ctaHref="mailto:email@domain-lo.com"
+  />
+  <SectionDivider />
+  <SkillsSection title="Tech stack yang gue pakai" skills={skills} />
+  <SectionDivider />
+  <ProjectsSection projects={projects} />
+  <SectionDivider />
+  <GithubActivitySection username="afrandormd" />
+  <SectionDivider />
+  <WritingSection
+    posts={posts}
+    description="I write both short and long tutorials about web development."
+    />
+  <SectionDivider />
+</BaseLayout>

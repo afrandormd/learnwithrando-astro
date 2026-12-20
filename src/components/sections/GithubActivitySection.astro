@@ -1,0 +1,193 @@
+---
+import { getContributions } from '../../lib/github-contributions';
+
+interface Props {
+  username: string;
+  title?: string;
+}
+
+const { username, title = 'GitHub Activity' } = Astro.props;
+
+interface Day {
+  date: string;
+  count: number;
+}
+
+const activity = await getContributions(username);
+const days = activity?.days ?? [];
+const total = activity?.total ?? 0;
+
+// Ambang level disamakan dengan referensi lo: 0 | 1-3 | 4-6 | 7-9 | 10+
+const level = (n: number) => (n === 0 ? 0 : n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4);
+
+// Minggu = baris pertama. Hari pertama data jatuh di baris sesuai hari dalam seminggu.
+const lead = days.length ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0;
+const weeks = Math.ceil((lead + days.length) / 7);
+
+// Label bulan: ditaruh di kolom tempat bulan berganti, minimal berjarak 3 kolom
+const monthName = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+const months: { label: string; col: number }[] = [];
+let lastMonth = -1;
+let lastCol = -10;
+
+for (let w = 0; w < weeks; w++) {
+  const d = days[Math.max(w * 7 - lead, 0)];
+  if (!d) break;
+  const date = new Date(`${d.date}T00:00:00Z`);
+  if (date.getUTCMonth() !== lastMonth && w - lastCol >= 3) {
+    months.push({ label: monthName.format(date), col: w + 1 });
+    lastMonth = date.getUTCMonth();
+    lastCol = w;
+  }
+}
+
+const profileUrl = `https://github.com/${username}`;
+---
+
+<section class="border-b border-line" aria-labelledby="gh-title">
+  <div class="flex flex-wrap items-end justify-between gap-3 p-[var(--gutter)]">
+    <div>
+      <h2 id="gh-title" class="text-2xl font-extrabold tracking-tight">{title}</h2>
+      {days.length > 0 && (
+        <p class="mt-2 text-muted">
+          <strong class="font-bold text-fg">{total.toLocaleString('id-ID')}</strong> contributions in the last 12 months
+        </p>
+      )}
+    </div>
+    <a
+      href={profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-sm text-muted transition hover:text-fg"
+    >
+      View on GitHub →
+    </a>
+  </div>
+
+  <div class="p-[var(--gutter)]">
+    {days.length === 0 ? (
+      <p class="text-sm text-muted">Data aktivitas belum bisa dimuat. Coba lagi di build berikutnya.</p>
+    ) : (
+      <div class="scroller" data-scroll-end>
+        <div
+          class="calendar"
+          style={`--weeks:${weeks}`}
+          role="img"
+          aria-label={`${total} kontribusi GitHub dalam 12 bulan terakhir`}
+        >
+          <div></div>
+          <div class="months" aria-hidden="true">
+            {months.map((m) => (
+              <span style={`grid-column:${m.col}`}>{m.label}</span>
+            ))}
+          </div>
+
+          <div class="weekdays" aria-hidden="true">
+            <span style="--r:1">M</span>
+            <span style="--r:3">W</span>
+            <span style="--r:5">F</span>
+          </div>
+
+          <div class="cells" aria-hidden="true">
+            {Array.from({ length: lead }).map(() => <span />)}
+            {days.map((d) => (
+              <div
+                class="cell"
+                data-l={level(d.count)}
+                title={`${d.date}: ${d.count} ${d.count === 1 ? 'contribution' : 'contributions'}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .scroller {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .calendar {
+    --gap: 3px;
+    --heat: #10b981; /* hijau emerald seperti referensi */
+
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 42rem; /* di bawah ini kotak berhenti mengecil, grafik jadi bisa digeser */
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    .calendar {
+      --gap: 4px;
+    }
+  }
+
+  /* Baris label bulan */
+  .months {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    column-gap: var(--gap);
+    height: 1rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Label hari: ditaruh absolut di tengah baris yang sesuai */
+  .weekdays {
+    position: relative;
+  }
+  .weekdays span {
+    position: absolute;
+    right: 0;
+    top: calc(((100% - 6 * var(--gap)) / 7) * (var(--r) + 0.5) + var(--r) * var(--gap));
+    transform: translateY(-50%);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  /* Kolom = minggu, baris = hari. Lebar kolom fluid, tinggi mengikuti lebar (persegi). */
+  .cells {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    grid-template-rows: repeat(7, auto);
+    gap: var(--gap);
+  }
+
+  .cells > span,
+  .cell {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .cell {
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+    cursor: pointer;
+    outline: 2px solid transparent;
+    transition: outline-color 0.15s;
+  }
+  .cell[data-l='1'] { background: color-mix(in srgb, var(--heat) 20%, transparent); }
+  .cell[data-l='2'] { background: color-mix(in srgb, var(--heat) 40%, transparent); }
+  .cell[data-l='3'] { background: color-mix(in srgb, var(--heat) 60%, transparent); }
+  .cell[data-l='4'] { background: color-mix(in srgb, var(--heat) 80%, transparent); }
+
+  .cell:hover {
+    outline-color: color-mix(in srgb, var(--heat) 50%, transparent);
+  }
+</style>
+
+<script>
+  // Di layar sempit, tampilkan sisi paling kanan (data terbaru) dulu
+  document.querySelectorAll<HTMLElement>('[data-scroll-end]').forEach((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+</script>

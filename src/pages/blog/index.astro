@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WritingSection from '../../components/sections/WritingSection.astro';
+import CategoryFilter from '../../components/CategoryFilter.astro';
+import { getPosts, getCategories } from '../../lib/blog';
+
+const posts = await getPosts();
+const categories = getCategories(posts);
+---
+
+<BaseLayout title="Blog" description="Tulisan dan tutorial tentang web development.">
+  <WritingSection
+    posts={posts}
+    title="Blog"
+    description="Semua tulisan, diurutkan dari yang terbaru."
+    limit={posts.length}
+    heading="h1"
+    viewAll={false}
+  >
+    <CategoryFilter slot="filters" categories={categories} total={posts.length} />
+  </WritingSection>
+</BaseLayout>

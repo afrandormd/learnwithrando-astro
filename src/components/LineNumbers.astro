@@ -1,0 +1,74 @@
+---
+interface Props {
+  count?: number; // jumlah baris yang dicetak
+}
+
+const { count = 300 } = Astro.props;
+const numbers = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+---
+
+<div class="ruler" aria-hidden="true">
+  <div class="nums">{numbers}</div>
+</div>
+
+<style>
+  .ruler {
+    --row: 1.5rem; /* tinggi satu baris */
+    display: none;
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid var(--line);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: var(--row);
+    color: var(--muted);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Absolute supaya angka TIDAK ikut menentukan tinggi baris grid */
+  .nums {
+    position: absolute;
+    inset: 0;
+    white-space: pre;
+    text-align: right;
+    padding-right: 0.75rem;
+    opacity: 0.55;
+  }
+
+  /* Penanda baris aktif */
+  .ruler::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--active, -1) * var(--row));
+    height: var(--row);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  @media (min-width: 64rem) {
+    .ruler {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const ruler = document.querySelector<HTMLElement>('.ruler');
+
+  if (ruler && matchMedia('(hover: hover)').matches) {
+    const row = parseFloat(getComputedStyle(ruler).lineHeight);
+    let last = -1;
+
+    window.addEventListener(
+      'mousemove',
+      (e) => {
+        const idx = Math.floor((e.clientY - ruler.getBoundingClientRect().top) / row);
+        if (idx === last) return;
+        last = idx;
+        ruler.style.setProperty('--active', String(idx));
+      },
+      { passive: true }
+    );
+  }
+</script>

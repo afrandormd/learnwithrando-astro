@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import profile from '../../assets/profile.jpg';
+
+interface Props {
+  name: string;
+  words: string[];
+}
+
+const { name, words } = Astro.props;
+---
+
+<section class="grid border-b border-line md:grid-cols-[21rem_1fr]">
+ <div class="flex border-b border-line p-[var(--gutter)] md:border-b-0">
+    <div class="relative min-h-72 flex-1">
+      <Image
+        src={profile}
+        alt={`Foto ${name}`}
+        width={640}
+        class="absolute inset-0 h-full w-full border border-line object-cover"
+        loading="eager"
+      />
+    </div>
+  </div>
+
+  <div class="flex flex-col justify-center p-6 sm:p-10">
+    <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">
+      Hi <span class="wave">👋</span> I'm
+      <span class="relative inline-block pl-4 pb-2">
+        {name}
+        <svg
+          class="absolute left-0 -bottom-2 h-auto w-full text-accent"
+          viewBox="0 0 200 12"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            class="underline-path"
+            d="M2 8 C 30 2, 60 12, 100 6 S 160 2, 198 7"
+            pathLength="1"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+    </h1>
+
+    <p class="mt-6 min-h-7 font-mono text-base">
+      <span class="text-muted">&gt;</span> I
+      <strong id="typed" class="pl-2" data-words={JSON.stringify(words)}>{words[0]}</strong><span
+        class="cursor"
+        aria-hidden="true"></span>
+    </p>
+
+    <p class="mt-4 max-w-xl text-lg text-muted">
+      I'm a software engineer from Indonesia. I build products, write tutorials, and share what I
+      learn about web development.
+    </p>
+
+    <!-- <div class="mt-8 flex flex-wrap gap-4"> -->
+    <!--   <a -->
+    <!--     href="/wiki/" -->
+    <!--     class="inline-flex items-center gap-2 border border-fg bg-primary px-5 py-3 font-bold text-on-primary -->
+    <!--            shadow-[4px_4px_0_0_var(--fg)] transition -->
+    <!--            hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_var(--fg)]" -->
+    <!--   > -->
+    <!--     Buka Wiki <span aria-hidden="true">→</span> -->
+    <!--   </a> -->
+    <!--   <a href="/cheatsheets/" class="border border-line px-5 py-3 font-bold transition hover:bg-surface"> -->
+    <!--     Cheatsheets -->
+    <!--   </a> -->
+    <!-- </div> -->
+  </div>
+</section>
+
+<noscript>
+  <style>
+    .underline-path { stroke-dashoffset: 0; }
+  </style>
+</noscript>
+
+<style>
+  .underline-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  /* :global() wajib: class "underline-ready" ada di <html>, bukan di komponen ini */
+  :global(.underline-ready) .underline-path {
+    animation: draw 0.9s ease-out forwards;
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--accent);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .wave {
+    display: inline-block;
+    transform-origin: 70% 70%;
+    animation: wave 2.4s ease-in-out 1s infinite;
+  }
+  @keyframes wave {
+    0%, 60%, 100% { transform: rotate(0); }
+    10%, 30% { transform: rotate(14deg); }
+    20%, 40% { transform: rotate(-8deg); }
+    50% { transform: rotate(10deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .underline-path { stroke-dashoffset: 0; }
+    .cursor, .wave { animation: none; }
+  }
+</style>
+
+<script>
+  // Mulai animasi garis setelah semua resource selesai dimuat
+  const startUnderline = () =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.documentElement.classList.add('underline-ready'))
+    );
+  if (document.readyState === 'complete') startUnderline();
+  else window.addEventListener('load', startUnderline);
+
+  // Efek ngetik
+  const el = document.getElementById('typed');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (el && !reduce) {
+    const words: string[] = JSON.parse(el.dataset.words ?? '[]');
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    async function run() {
+      if (words.length < 2) return;
+      let i = 0;
+      while (true) {
+        await sleep(1800);
+        for (let n = words[i].length; n >= 0; n--) {
+          el!.textContent = words[i].slice(0, n);
+          await sleep(40);
+        }
+        i = (i + 1) % words.length;
+        await sleep(250);
+        for (let n = 1; n <= words[i].length; n++) {
+          el!.textContent = words[i].slice(0, n);
+          await sleep(80);
+        }
+      }
+    }
+    run();
+  }
+</script>

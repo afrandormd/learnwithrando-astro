@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+/* Hubungkan token ke Tailwind. "inline" bikin utility baca variabel langsung,
+   jadi ganti tema langsung berlaku tanpa build ulang. */
+@theme inline {
+  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --container-site: 56rem;
+}
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+:root {
+  --ruler-w: 2rem;     /* samakan dengan lebar ruler lo sekarang */
+  --gutter: 1.5rem;    /* sama dengan p-6 */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #e4ff8a #171717;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #171717;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #525252;
+  border-radius: 999px;
+  border: 2px solid #171717;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #737373;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;    /* sama dengan sm:p-8 */
+  }
+}
+

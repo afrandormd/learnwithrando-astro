@@ -1,0 +1,140 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, formatDate, slugify } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, updated, category } = post.data;
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <article>
+    <header class="border-b border-line p-[var(--gutter)]">
+      <a href="/blog/" class="font-mono text-xs uppercase text-muted transition hover:text-accent">
+        ← Writing
+      </a>
+
+      <h1 class="mt-6 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
+      <p class="mt-4 max-w-2xl text-lg text-muted">{description}</p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase text-muted">
+        <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+        {updated && <span>Updated {formatDate(updated)}</span>}
+
+        {category && (
+          <a
+            href={`/blog/category/${slugify(category)}/`}
+            class="border border-line px-2 py-0.5 transition hover:border-accent hover:text-accent"
+          >
+            {category}
+          </a>
+        )}
+
+      </div>
+    </header>
+
+    <div class="p-[var(--gutter)]">
+      <div class="post max-w-3xl">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style is:global>
+  /* Tailwind menghapus styling bawaan elemen, jadi isi tulisan perlu di-style ulang */
+  .post {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+  .post > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .post h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .post h3 {
+    margin-top: 2rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .post a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .post strong {
+    font-weight: 800;
+  }
+
+  .post ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .post ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .post li + li {
+    margin-top: 0.35rem;
+  }
+  .post li::marker {
+    color: var(--muted);
+  }
+
+  .post blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1rem;
+    color: var(--muted);
+  }
+  .post hr {
+    margin-block: 2.5rem;
+    border-color: var(--line);
+  }
+
+  .post img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+
+  /* Kode inline (bukan blok kode) */
+  .post :not(pre) > code {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+
+  .post pre {
+    overflow-x: auto;
+  }
+
+  .post table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+  .post th,
+  .post td {
+    border: 1px solid var(--line);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .post th {
+    background: var(--surface);
+  }
+</style>

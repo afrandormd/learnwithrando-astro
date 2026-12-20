@@ -1,0 +1,26 @@
+/* Dark (default) */
+:root,
+:root[data-theme='dark'] {
+  --bg: #111210;
+  --surface: #1a1c18;
+  --line: #2e312a;
+  --fg: #ecefe4;
+  --muted: #9a9f8e;
+  --primary: #e4ff8a;     /* warna tombol / fill */
+  --on-primary: #111210;  /* teks di atas tombol primary */
+  --accent: #e4ff8a;      /* warna link & teks aksen */
+  color-scheme: dark;
+}
+
+/* Light */
+:root[data-theme='light'] {
+  --bg: #fafbf5;
+  --surface: #f1f3e6;
+  --line: #d8ddc3;
+  --fg: #171913;
+  --muted: #5a6050;
+  --primary: #d6f25a;
+  --on-primary: #111210;
+  --accent: #4a6800;
+  color-scheme: light;
+}

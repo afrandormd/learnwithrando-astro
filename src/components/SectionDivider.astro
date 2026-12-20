@@ -1,0 +1,21 @@
+---
+interface Props {
+  cell?: number;   // lebar tiap kotak (px)
+  height?: number; // tinggi strip (px)
+}
+
+const { cell = 20, height = 20 } = Astro.props;
+---
+
+<div class="strip" style={`--cell:${cell}px;--h:${height}px`} aria-hidden="true"></div>
+
+<style>
+  .strip {
+    height: var(--h);
+    margin-inline: -1px; /* menimpa garis kiri-kanan <main> supaya nggak dobel */
+    border-bottom: 1px solid var(--line);
+    background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+    background-size: var(--cell) 100%;
+    background-repeat: round;
+  }
+</style>

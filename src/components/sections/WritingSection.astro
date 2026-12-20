@@ -1,0 +1,78 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../../lib/blog';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  title?: string;
+  description?: string;
+  limit?: number;
+  heading?: 'h1' | 'h2';
+  viewAll?: boolean;
+}
+
+const {
+  posts,
+  title = 'Writing',
+  description,
+  limit = 10,
+  heading = 'h2',
+  viewAll = true,
+} = Astro.props;
+
+const Heading = heading;
+const shown = posts.slice(0, limit);
+---
+
+<section class="border-b border-line" aria-labelledby="writing-title">
+  <div class="p-[var(--gutter)]">
+    <Heading id="writing-title" class="text-2xl font-extrabold tracking-tight">{title}</Heading>
+    {description && <p class="mt-2 max-w-xl text-muted">{description}</p>}
+  </div>
+
+  {Astro.slots.has('filters') && (
+    <div class="border-t border-line px-[var(--gutter)] py-4">
+      <slot name="filters" />
+    </div>
+  )}
+
+  {shown.length === 0 ? (
+    <p class="border-t border-line p-[var(--gutter)] text-sm text-muted">Belum ada tulisan.</p>
+  ) : (
+    <ul class="border-t border-line">
+      {shown.map((p) => (
+        <li class="border-b border-line last:border-b-0">
+          <a
+            href={`/blog/${p.id}/`}
+            class="group grid gap-1 px-[var(--gutter)] py-4 transition hover:bg-surface sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4"
+          >
+            <time
+              datetime={p.data.date.toISOString().slice(0, 10)}
+              class="font-mono text-xs uppercase text-muted"
+            >
+              {formatDate(p.data.date)}
+            </time>
+
+            <span class="font-heading font-bold tracking-tight group-hover:text-accent">
+              {p.data.title}
+            </span>
+
+            {p.data.category && (
+              <span class="font-mono text-[0.6875rem] uppercase tracking-wide text-muted">
+                {p.data.category}
+              </span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {viewAll && (
+    <div class="border-t border-line p-[var(--gutter)]">
+      <a href="/blog/" class="text-sm font-semibold text-muted transition hover:text-accent">
+        View all →
+      </a>
+    </div>
+  )}
+</section>

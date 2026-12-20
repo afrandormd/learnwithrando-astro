@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+
+// Nama kategori yang butuh kapitalisasi khusus. Sisanya otomatis di-capitalize.
+const labels: Record<string, string> = {
+  ffmpeg: 'FFmpeg',
+  javascript: 'JavaScript',
+  mysql: 'MySQL',
+};
+
+const entries = (await getCollection('docs')).filter((e) => {
+  const parts = e.id.split('/');
+  // parts.length > 1 artinya bukan halaman index-nya sendiri
+  return parts[0] === 'cheatsheets' && parts.length > 1;
+});
+
+// Kelompokkan per folder
+const groups = new Map<string, typeof entries>();
+for (const entry of entries) {
+  const parts = entry.id.split('/');
+  const key = parts.length >= 3 ? parts[1] : 'umum';
+  groups.set(key, [...(groups.get(key) ?? []), entry]);
+}
+
+const sorted = [...groups.entries()]
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([key, items]) => ({
+    key,
+    label: labels[key] ?? key.charAt(0).toUpperCase() + key.slice(1),
+    items: items.sort((a, b) => a.data.title.localeCompare(b.data.title)),
+  }));
+---
+
+<div class="not-content grid-root">
+  {sorted.map((group) => (
+    <section>
+      <h2>{group.label}</h2>
+      <ul>
+        {group.items.map((item) => (
+          <li>
+            <a href={`/${item.id}/`}>{item.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .grid-root {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  h2 {
+    font-size: var(--sl-text-xl);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: var(--sl-color-white);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  a {
+    display: block;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    border-radius: 0.6rem;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  a:hover {
+    border-color: var(--sl-color-text-accent);
+    color: var(--sl-color-text-accent);
+  }
+</style>
