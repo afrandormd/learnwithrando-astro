@@ -26,7 +26,7 @@ const { name, words } = Astro.props;
       <div class="identity-card" aria-hidden="true">
         <div class="flex items-center justify-between gap-4">
           <div class="min-w-0 flex-1">
-            <h3 class="font-semibold text-fg whitespaca-nowrap">
+            <h3 class="font-semibold text-fg whitespace-nowrap">
               Depok, Indonesia
             </h3>
             <!-- <p class="mt-1 text-sm text-muted"> -->
@@ -156,7 +156,7 @@ const { name, words } = Astro.props;
 
     /* Posisi bawah kiri */
     top: calc(100% + 1.5rem);
-    left: 150;
+    left: 0;
     bottom: auto;
     padding: 0.5rem;
     border: 1px solid var(--accent);
@@ -176,6 +176,12 @@ const { name, words } = Astro.props;
       visibility 250ms ease;
 
     pointer-events: none;
+  }
+
+  @media (min-width: 48rem) {
+    .identity-card {
+      left: 150px;
+    }
   }
 
   /* Corner markers */
@@ -216,11 +222,11 @@ const { name, words } = Astro.props;
     color: var(--accent);
 
     top: calc(100% + 0.1rem);
-    left: 120;
+    left: 120px;
     right: auto;
 
     opacity: 0;
-    transform: translateY(-8px) rotate(deg);
+    transform: translateY(-8px) rotate(0deg);
 
     transition:
       opacity 250ms ease,
