@@ -63,9 +63,9 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             <Image
               src={p.image}
               alt={`Tampilan ${p.title}`}
-              widths={[400, 600, 800]}
+              widths={[360, 480, 640, 800, 1000]}
               sizes="(min-width: 1152px) 504px, (min-width: 640px) 45vw, calc(100vw - 3rem)"
-              quality={75}
+              quality={70}
               class="aspect-video w-full border-b border-line object-cover"
               loading="lazy"
             />
