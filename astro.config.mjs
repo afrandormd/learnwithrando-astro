@@ -26,7 +26,11 @@ export default defineConfig({
         { label: 'Home', link: '/' },
         {
           label: 'Wiki',
-          items: [{ autogenerate: { directory: 'wiki' } }],
+          items: [
+            { label: 'Programming', items: [{ autogenerate: { directory: 'wiki/programming' } }] },
+            { label: 'Linux', items: [{ autogenerate: { directory: 'wiki/linux' } }] },
+            { label: 'Testing', items: [{ autogenerate: { directory: 'wiki/testing' } }] },
+          ],
         },
         { label: 'Cheatsheets', link: '/cheatsheets' },
         { label: 'Blog', link: '/blog/' },
