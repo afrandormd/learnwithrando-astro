@@ -29,6 +29,24 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg);
+}
+
+.circuit-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--accent);
+  opacity: var(--circuit-opacity);
+  -webkit-mask-image: url('/circuit-board.svg');
+  mask-image: url('/circuit-board.svg');
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  -webkit-mask-size: var(--circuit-size) var(--circuit-size);
+  mask-size: var(--circuit-size) var(--circuit-size);
 }
 
 :focus-visible {
@@ -65,6 +83,12 @@ html {
 @media (min-width: 40rem) {
   :root {
     --gutter: 2rem;    /* sama dengan sm:p-8 */
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --circuit-size: 240px;
   }
 }
 

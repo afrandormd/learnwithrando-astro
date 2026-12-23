@@ -9,6 +9,8 @@
   --primary: #99f456;     /* warna tombol / fill */
   --on-primary: #111210;  /* teks di atas tombol primary */
   --accent: #99f456;      /* warna link & teks aksen */
+  --circuit-opacity: 0.12;
+  --circuit-size: 304px;
   color-scheme: dark;
 }
 
@@ -22,5 +24,6 @@
   --primary: #4a6810;
   --on-primary: #f1f3e6;
   --accent: #4a6800;
+  --circuit-opacity: 0.09;
   color-scheme: light;
 }

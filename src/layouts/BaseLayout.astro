@@ -54,10 +54,11 @@ const pathname = Astro.url.pathname;
     </script>
   </head>
 
-  <body class="min-h-screen bg-bg font-sans text-fg antialiased">
+  <body class="min-h-screen font-sans text-fg antialiased">
+    <div class="circuit-bg" aria-hidden="true"></div>
     <Header />
 
-    <div class="mx-auto max-w-site border-x border-line lg:grid lg:grid-cols-[var(--ruler-w)_minmax(0,1fr)]">
+    <div class="mx-auto max-w-site bg-bg border-x border-line lg:grid lg:grid-cols-[var(--ruler-w)_minmax(0,1fr)]">
       <LineNumbers />
       <main class="min-w-0">
         <slot />
