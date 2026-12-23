@@ -1,32 +1,40 @@
 import type { ImageMetadata } from 'astro';
-import projectSatu from '../assets/profile.jpg';
-import foliora from '../assets/projects/foliora.png';
-import spbuBackend from '../assets/projects/spbu-restful-api.png';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export const PROJECTS_PAGE_SIZE = 4;
 
 export interface Project {
+  slug: string;
   title: string;
   desc: string;
   tags: string[];
   href: string;
-  image?: ImageMetadata; // screenshot project (opsional)
-  label?: string;        // teks di title bar (opsional)
+  label?: string;
+  image?: ImageMetadata;
+  github?: string;
+  demo?: string;
 }
 
-export const projects: Project[] = [
-  {
-    title: 'Foliora: Career Toolkit',
-    desc: 'Deskripsi singkat: masalah apa yang diselesaikan.',
-    tags: ['React', 'Express', 'MongoDB', 'Vercel'],
-    href: 'https://github.com/username-lo/project-satu',
-    image: foliora,
-    label: 'project-satu.dev',
-  },
-  {
-    title: 'SPBU Management System: RESTful API',
-    desc: 'Deskripsi singkat project kedua.',
-    tags: ['Express', 'Prisma ORM', 'MySQL', 'OpenAPI'],
-    image: spbuBackend,
-    href: 'https://github.com/username-lo/project-dua',
-    label: 'project-dua.dev',
-  },
-];
+function toProject(entry: CollectionEntry<'projects'>): Project {
+  return {
+    slug: entry.id,
+    title: entry.data.title,
+    desc: entry.data.summary,
+    tags: entry.data.stack,
+    href: `/projects/${entry.id}/`,
+    label: `projects/${entry.id}`,
+    image: entry.data.image,
+    github: entry.data.github,
+    demo: entry.data.demo,
+  };
+}
+
+export async function getProjects(): Promise<Project[]> {
+  const entries = await getCollection('projects', ({ data }) => data.featured);
+  return entries.map(toProject);
+}
+
+export async function getAllProjects(): Promise<Project[]> {
+  const entries = await getCollection('projects');
+  return entries.map(toProject);
+}

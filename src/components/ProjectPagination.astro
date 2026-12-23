@@ -1,0 +1,56 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+}
+
+const { currentPage, totalPages } = Astro.props;
+const pagerHref = (page: number) => (page === 1 ? '/projects/' : `/projects/page/${page}/`);
+const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+---
+
+{totalPages > 1 && (
+  <nav
+    class="flex flex-wrap items-center justify-between gap-3 border-t border-line p-[var(--gutter)] font-mono text-xs uppercase"
+    aria-label="Pagination project"
+  >
+    {currentPage > 1 ? (
+      <a
+        href={pagerHref(currentPage - 1)}
+        rel="prev"
+        class="border border-line px-3 py-1.5 text-muted transition hover:border-accent hover:text-accent"
+      >
+        ← Prev
+      </a>
+    ) : (
+      <span class="border border-line px-3 py-1.5 text-muted opacity-40" aria-disabled="true">← Prev</span>
+    )}
+
+    <ol class="flex items-center gap-1">
+      {pages.map((page) => (
+        <li>
+          <a
+            href={pagerHref(page)}
+            aria-current={page === currentPage ? 'page' : undefined}
+            class="inline-flex size-8 items-center justify-center border border-line transition
+                   hover:border-accent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-on-primary"
+          >
+            {page}
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    {currentPage < totalPages ? (
+      <a
+        href={pagerHref(currentPage + 1)}
+        rel="next"
+        class="border border-line px-3 py-1.5 text-muted transition hover:border-accent hover:text-accent"
+      >
+        Next →
+      </a>
+    ) : (
+      <span class="border border-line px-3 py-1.5 text-muted opacity-40" aria-disabled="true">Next →</span>
+    )}
+  </nav>
+)}

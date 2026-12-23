@@ -27,7 +27,11 @@ export default defineConfig({
         {
           label: 'Wiki',
           items: [
-            { label: 'Programming', items: [{ autogenerate: { directory: 'wiki/programming' } }] },
+            { label: 'Programming', 
+              items: [
+                { label: 'Golang', items: [{ autogenerate: { directory: 'wiki/programming/golang' } }] },
+              ] 
+            },
             { label: 'Linux', items: [{ autogenerate: { directory: 'wiki/linux' } }] },
             { label: 'Testing', items: [{ autogenerate: { directory: 'wiki/testing' } }] },
           ],

@@ -4,9 +4,20 @@ import type { Project } from '../../data/projects';
 
 interface Props {
   projects: Project[];
+  title?: string;
+  description?: string;
+  heading?: 'h1' | 'h2';
+  showAllCta?: boolean;
 }
 
-const { projects } = Astro.props;
+const {
+  projects,
+  title = 'Project',
+  description = 'My best projects that have been finished.',
+  heading = 'h2',
+  showAllCta = false,
+} = Astro.props;
+const Heading = heading;
 
 // Teks di title bar: label manual, atau domain + path dari href
 function windowTitle(p: Project) {
@@ -22,68 +33,161 @@ function windowTitle(p: Project) {
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
-<section class="border-b border-line" aria-labelledby="projects-title">
+<section id="projects" class="border-b border-line" aria-labelledby="projects-title">
   <div class="p-6 sm:p-8">
-    <h2 id="projects-title" class="text-2xl font-extrabold tracking-tight">Project</h2>
-    <p class="mt-2 max-w-xl text-muted">My best projects that have been finished.</p>
+    <Heading id="projects-title" class="text-2xl font-extrabold tracking-tight">{title}</Heading>
+    <p class="mt-2 max-w-xl text-muted">{description}</p>
   </div>
 
   <ul class="grid gap-[var(--gutter)] p-[var(--gutter)] sm:grid-cols-2">
     {projects.map((p) => (
       <li>
-        <a
-          href={p.href}
-          target={isExternal(p.href) ? '_blank' : undefined}
-          rel={isExternal(p.href) ? 'noopener noreferrer' : undefined}
+        <article
           class="group flex h-full flex-col border border-line bg-surface transition
                  hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-accent hover:shadow-[4px_4px_0_0_var(--accent)]"
         >
-          <!-- Title bar -->
-          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line bg-bg px-3 py-2.5">
-            <div class="flex gap-1.5" aria-hidden="true">
-              <span class="size-2.5 rounded-full bg-[#ff5f57]"></span>
-              <span class="size-2.5 rounded-full bg-[#febc2e]"></span>
-              <span class="size-2.5 rounded-full bg-[#28c840]"></span>
+          <a
+            href={p.href}
+            target={isExternal(p.href) ? '_blank' : undefined}
+            rel={isExternal(p.href) ? 'noopener noreferrer' : undefined}
+            class="flex flex-1 flex-col"
+          >
+            <!-- Title bar -->
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line bg-bg px-3 py-2.5">
+              <div class="flex gap-1.5" aria-hidden="true">
+                <span class="size-2.5 rounded-full bg-[#ff5f57]"></span>
+                <span class="size-2.5 rounded-full bg-[#febc2e]"></span>
+                <span class="size-2.5 rounded-full bg-[#28c840]"></span>
+              </div>
+
+              <span class="max-w-[12rem] truncate font-mono text-xs text-muted">
+                <span class="text-accent">#</span> {windowTitle(p)}
+              </span>
+
+              <span
+                class="justify-self-end font-mono text-xs text-muted transition group-hover:text-accent"
+                aria-hidden="true"
+              >
+                ↗
+              </span>
             </div>
 
-            <span class="max-w-[12rem] truncate font-mono text-xs text-muted">
-              <span class="text-accent">#</span> {windowTitle(p)}
-            </span>
+            <!-- Screenshot (kalau ada) -->
+            {p.image && (
+              <Image
+                src={p.image}
+                alt={`Tampilan ${p.title}`}
+                widths={[360, 480, 640, 800, 1000]}
+                sizes="(min-width: 1152px) 504px, (min-width: 640px) 45vw, calc(100vw - 3rem)"
+                quality={70}
+                class="aspect-video w-full border-b border-line object-cover"
+                loading="lazy"
+              />
+            )}
 
-            <span
-              class="justify-self-end font-mono text-xs text-muted transition group-hover:text-accent"
-              aria-hidden="true"
+            <!-- Isi -->
+            <div class="flex flex-1 flex-col p-5">
+              <h3 class="text-lg font-extrabold tracking-tight group-hover:text-accent">{p.title}</h3>
+              <p class="mt-2 text-sm text-muted">{p.desc}</p>
+
+              <ul class="mt-auto flex flex-wrap gap-2 pt-4">
+                {p.tags.map((t) => (
+                  <li class="border border-line px-2 py-0.5 text-xs font-semibold text-muted">{t}</li>
+                ))}
+              </ul>
+            </div>
+          </a>
+
+          <!-- Aksi -->
+          <div class="flex items-center justify-between gap-2 border-t border-line px-3 py-2.5">
+            <a
+              href={p.href}
+              class="inline-flex items-center gap-1.5 border border-line px-3 py-1.5 font-mono text-xs font-semibold text-fg transition
+                     hover:border-accent hover:bg-accent hover:text-on-primary"
             >
-              ↗
-            </span>
+              View Case <span aria-hidden="true">→</span>
+            </a>
+
+            {(p.demo || p.github) && (
+              <div class="flex items-center gap-1.5">
+                {p.demo && (
+                  <a
+                    href={p.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Live Demo ${p.title}`}
+                    class="group/icon relative inline-flex size-8 items-center justify-center border border-line text-muted transition
+                           hover:border-accent hover:text-accent"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="size-4"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M3 12h18"></path>
+                      <path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"></path>
+                    </svg>
+                    <span
+                      role="tooltip"
+                      class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap border border-line bg-bg px-2 py-1 font-mono text-[10px] uppercase tracking-wide text-fg opacity-0 transition-opacity
+                             group-hover/icon:opacity-100 group-focus-visible/icon:opacity-100"
+                    >
+                      Live Demo
+                    </span>
+                  </a>
+                )}
+
+                {p.github && (
+                  <a
+                    href={p.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Repository ${p.title}`}
+                    class="group/icon relative inline-flex size-8 items-center justify-center border border-line text-muted transition
+                           hover:border-accent hover:text-accent"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-4" aria-hidden="true">
+                      <path
+                        d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"
+                      ></path>
+                    </svg>
+                    <span
+                      role="tooltip"
+                      class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap border border-line bg-bg px-2 py-1 font-mono text-[10px] uppercase tracking-wide text-fg opacity-0 transition-opacity
+                             group-hover/icon:opacity-100 group-focus-visible/icon:opacity-100"
+                    >
+                      Repository
+                    </span>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
-
-          <!-- Screenshot (kalau ada) -->
-          {p.image && (
-            <Image
-              src={p.image}
-              alt={`Tampilan ${p.title}`}
-              widths={[360, 480, 640, 800, 1000]}
-              sizes="(min-width: 1152px) 504px, (min-width: 640px) 45vw, calc(100vw - 3rem)"
-              quality={70}
-              class="aspect-video w-full border-b border-line object-cover"
-              loading="lazy"
-            />
-          )}
-
-          <!-- Isi -->
-          <div class="flex flex-1 flex-col p-5">
-            <h3 class="text-lg font-extrabold tracking-tight group-hover:text-accent">{p.title}</h3>
-            <p class="mt-2 text-sm text-muted">{p.desc}</p>
-
-            <ul class="mt-auto flex flex-wrap gap-2 pt-4">
-              {p.tags.map((t) => (
-                <li class="border border-line px-2 py-0.5 text-xs font-semibold text-muted">{t}</li>
-              ))}
-            </ul>
-          </div>
-        </a>
+        </article>
       </li>
     ))}
   </ul>
+
+  {showAllCta && (
+
+  <div class="flex flex-col border border-t border-line items-start justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
+    <p class="text-xl text-muted">Mau lihat project lainnya?</p>
+    <a
+        href="/projects"
+      class="inline-flex items-center gap-2 border border-fg bg-primary px-5 py-3 font-bold text-on-primary
+             shadow-[4px_4px_0_0_var(--fg)] transition
+             hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_var(--fg)]"
+    >
+      Lihat Project <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  )}
+
+  <slot />
 </section>

@@ -1,0 +1,228 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, stack, github, demo, image } = project.data;
+const windowLabel = `projects/${project.id}`;
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article>
+    <header class="border-b border-line p-[var(--gutter)]">
+      <a
+        href="/projects/"
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase text-muted transition hover:text-accent"
+      >
+        ← Semua Project
+      </a>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2 font-mono text-xs uppercase text-muted">
+        <span class="border border-line px-2 py-0.5 text-accent">#</span>
+        <span>{windowLabel}</span>
+      </div>
+
+      <h1 class="mt-4 max-w-4xl text-3xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
+      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{summary}</p>
+
+      <div class="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <ul class="flex flex-wrap gap-2" aria-label="Tech stack">
+          {stack.map((tech) => (
+            <li class="border border-line bg-surface px-2.5 py-1 font-mono text-xs font-semibold text-muted">
+              {tech}
+            </li>
+          ))}
+        </ul>
+
+        {(github || demo) && (
+          <div class="flex flex-wrap gap-2 font-mono text-xs uppercase">
+            {github && (
+              <a
+                href={github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="border border-line px-3 py-1.5 text-muted transition hover:border-accent hover:text-accent"
+              >
+                GitHub ↗
+              </a>
+            )}
+            {demo && (
+              <a
+                href={demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="border border-accent bg-accent px-3 py-1.5 font-semibold text-on-primary transition hover:bg-bg hover:text-accent"
+              >
+                Live Demo ↗
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {image && (
+      <div class="border-b border-line p-[var(--gutter)]">
+        <figure class="overflow-hidden border border-line bg-surface shadow-[6px_6px_0_0_var(--line)]">
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line bg-bg px-3 py-2.5">
+            <div class="flex gap-1.5" aria-hidden="true">
+              <span class="size-2.5 rounded-full bg-[#ff5f57]"></span>
+              <span class="size-2.5 rounded-full bg-[#febc2e]"></span>
+              <span class="size-2.5 rounded-full bg-[#28c840]"></span>
+            </div>
+            <span class="max-w-[16rem] truncate font-mono text-xs text-muted">
+              <span class="text-accent">#</span> {windowLabel}
+            </span>
+            <span class="justify-self-end font-mono text-[10px] uppercase text-muted" aria-hidden="true">
+              case study
+            </span>
+          </div>
+          <Image
+            src={image}
+            alt={`Tampilan ${title}`}
+            widths={[480, 768, 1024, 1280, 1600]}
+            sizes="(min-width: 1152px) 880px, calc(100vw - 4rem)"
+            quality={80}
+            class="aspect-video w-full object-cover"
+            loading="eager"
+          />
+        </figure>
+      </div>
+    )}
+
+    <div class="p-[var(--gutter)]">
+      <div class="project-prose max-w-3xl">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .project-prose {
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+  .project-prose > * + * {
+    margin-top: 1.25rem;
+  }
+  .project-prose > p:first-child {
+    font-size: 1.15rem;
+    line-height: 1.75;
+  }
+
+  .project-prose h2 {
+    margin-top: 3rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .project-prose h2::before {
+    content: '#';
+    margin-right: 0.5rem;
+    color: var(--accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+  }
+  .project-prose h3 {
+    margin-top: 2rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .project-prose h3::before {
+    content: '##';
+    margin-right: 0.4rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+
+  .project-prose a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .project-prose strong {
+    font-weight: 800;
+  }
+  .project-prose em {
+    color: var(--fg);
+  }
+
+  .project-prose ul {
+    list-style: disc;
+    padding-left: 1.35rem;
+  }
+  .project-prose ol {
+    list-style: decimal;
+    padding-left: 1.35rem;
+  }
+  .project-prose li + li {
+    margin-top: 0.4rem;
+  }
+  .project-prose li::marker {
+    color: var(--accent);
+  }
+
+  .project-prose blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    padding: 0.75rem 1rem;
+    color: var(--muted);
+  }
+  .project-prose hr {
+    margin-block: 2.5rem;
+    border-color: var(--line);
+  }
+
+  .project-prose img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+
+  .project-prose :not(pre) > code {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  .project-prose pre {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .project-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+  .project-prose th,
+  .project-prose td {
+    border: 1px solid var(--line);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .project-prose th {
+    background: var(--surface);
+  }
+</style>

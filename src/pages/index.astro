@@ -8,12 +8,12 @@ import GithubActivitySection from '../components/sections/GithubActivitySection.
 import WritingSection from '../components/sections/WritingSection.astro';
 import SectionDivider from '../components/SectionDivider.astro';
 import { services } from '../data/services';
-import { skills } from '../data/skills';
-import { projects } from '../data/projects';
 import { getPosts, getCategories } from '../lib/blog';
+import { getProjects } from '../data/projects';
 
 const words = ['build products', 'write tutorials', 'share what I learn'];
 const posts = await getPosts();
+const projects = await getProjects();
 ---
 
 <BaseLayout title="Beranda" description="Portfolio, wiki, dan cheatsheet pribadi gue.">
@@ -28,9 +28,9 @@ const posts = await getPosts();
     ctaHref="mailto:email@domain-lo.com"
   />
   <SectionDivider />
-  <SkillsSection title="Tech stack yang gue pakai" skills={skills} />
+  <SkillsSection title="Tech stack yang gue pakai" />
   <SectionDivider />
-  <ProjectsSection projects={projects} />
+  <ProjectsSection projects={projects} showAllCta />
   <SectionDivider />
   <GithubActivitySection username="afrandormd" />
   <SectionDivider />

@@ -6,9 +6,9 @@
   --line: #2e312a;
   --fg: #ecefe4;
   --muted: #9a9f8e;
-  --primary: #e4ff8a;     /* warna tombol / fill */
+  --primary: #99f456;     /* warna tombol / fill */
   --on-primary: #111210;  /* teks di atas tombol primary */
-  --accent: #e4ff8a;      /* warna link & teks aksen */
+  --accent: #99f456;      /* warna link & teks aksen */
   color-scheme: dark;
 }
 
@@ -19,8 +19,8 @@
   --line: #d8ddc3;
   --fg: #171913;
   --muted: #5a6050;
-  --primary: #d6f25a;
-  --on-primary: #111210;
+  --primary: #4a6810;
+  --on-primary: #f1f3e6;
   --accent: #4a6800;
   color-scheme: light;
 }

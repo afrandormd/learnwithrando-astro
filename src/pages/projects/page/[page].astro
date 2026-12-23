@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectsSection from '../../../components/sections/ProjectsSection.astro';
+import ProjectPagination from '../../../components/ProjectPagination.astro';
+import { getAllProjects, PROJECTS_PAGE_SIZE } from '../../../data/projects';
+
+export async function getStaticPaths() {
+  const allProjects = await getAllProjects();
+  const totalPages = Math.max(1, Math.ceil(allProjects.length / PROJECTS_PAGE_SIZE));
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const page = index + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        projects: allProjects.slice((page - 1) * PROJECTS_PAGE_SIZE, page * PROJECTS_PAGE_SIZE),
+        currentPage: page,
+        totalPages,
+      },
+    };
+  });
+}
+
+const { projects, currentPage, totalPages } = Astro.props;
+---
+
+<BaseLayout
+  title={`Projects — Halaman ${currentPage}`}
+  description="Kumpulan project dan studi kasus yang pernah gue bangun, lengkap dengan solusi dan keputusan teknisnya."
+>
+  <ProjectsSection
+    projects={projects}
+    title={`Projects — Halaman ${currentPage}`}
+    description="Semua project yang pernah gue bangun, lengkap dengan studi kasusnya."
+    heading="h1"
+  >
+    <ProjectPagination currentPage={currentPage} totalPages={totalPages} />
+  </ProjectsSection>
+</BaseLayout>

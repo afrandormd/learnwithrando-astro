@@ -2,6 +2,7 @@
 const siteName = 'LearnWithRando';
 
 const nav = [
+  { href: '/projects/', label: 'Projects' },
   { href: '/wiki/', label: 'Wiki' },
   { href: '/cheatsheets/', label: 'Cheatsheets' },
   { href: '/blog/', label: 'Blog' },
@@ -12,8 +13,8 @@ const pathname = Astro.url.pathname;
 
 
 <header class="sticky top-0 z-10 bg-bg/80 backdrop-blur">
-  <nav class="mx-auto flex max-w-site items-center justify-between gap-3 border-x border-b border-line py-2 pr-[var(--gutter)] pl-[var(--gutter)] lg:pl-[calc(var(--ruler-w)+var(--gutter))]">
-    <a href="/" class="shrink-0 font-heading text-lg font-extrabold tracking-tight">
+  <nav class="mx-auto font-heading flex max-w-site items-center justify-between gap-3 border-x border-b border-line py-2 pr-[var(--gutter)] pl-[var(--gutter)] lg:pl-[calc(var(--ruler-w)+var(--gutter))]">
+    <a href="/" class="site-title shrink-0 font-heading text-lg font-extrabold tracking-tight" data-scramble={siteName}>
       {siteName}
     </a>
 
@@ -105,6 +106,45 @@ const pathname = Astro.url.pathname;
     if (e.key === 'Escape') setMenu(false);
   });
   menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@$%&*';
+
+  function scrambleText(el: HTMLElement, duration = 900) {
+    const target = el.dataset.scramble || el.textContent?.trim() || '';
+    if (!target) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = target;
+      return;
+    }
+
+    const start = performance.now();
+    const len = target.length;
+
+    const frame = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const revealed = Math.floor(progress * len);
+
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        if (i < revealed || target[i] === ' ') {
+          out += target[i];
+        } else {
+          out += CHARS[Math.floor(Math.random() * CHARS.length)];
+        }
+      }
+
+      el.textContent = out;
+      if (progress < 1) requestAnimationFrame(frame);
+    };
+
+    requestAnimationFrame(frame);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
+    scrambleText(el, 850);
+    el.addEventListener('mouseenter', () => scrambleText(el, 550));
+  });
+
 </script>
 
 

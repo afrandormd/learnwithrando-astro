@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectsSection from '../../components/sections/ProjectsSection.astro';
+import ProjectPagination from '../../components/ProjectPagination.astro';
+import { getAllProjects, PROJECTS_PAGE_SIZE } from '../../data/projects';
+
+const allProjects = await getAllProjects();
+const totalPages = Math.max(1, Math.ceil(allProjects.length / PROJECTS_PAGE_SIZE));
+const projects = allProjects.slice(0, PROJECTS_PAGE_SIZE);
+---
+
+<BaseLayout
+  title="Projects"
+  description="Kumpulan project dan studi kasus yang pernah gue bangun, lengkap dengan solusi dan keputusan teknisnya."
+>
+  <ProjectsSection
+    projects={projects}
+    title="Projects"
+    description="Semua project yang pernah gue bangun, lengkap dengan studi kasusnya."
+    heading="h1"
+  >
+    <ProjectPagination currentPage={1} totalPages={totalPages} />
+  </ProjectsSection>
+</BaseLayout>
