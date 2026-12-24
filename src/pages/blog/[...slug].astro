@@ -9,8 +9,9 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
-const { title, description, date, updated, category } = post.data;
+const { Content, headings } = await render(post);
+const { title, description, date, updated, category, tableOfContents } = post.data;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <BaseLayout title={title} description={description} type="article">
@@ -39,11 +40,25 @@ const { title, description, date, updated, category } = post.data;
       </div>
     </header>
 
-    <div class="p-[var(--gutter)]">
-      <div class="post max-w-3xl">
-        <Content />
-      </div>
-    </div>
+  <div class="p-[var(--gutter)]">
+    {tableOfContents && toc.length > 0 && (
+      <nav aria-label="Daftar isi" class="mb-10 max-w-3xl border border-line p-4">
+        <p class="font-mono text-xs uppercase text-muted">Daftar isi</p>
+        <ul class="mt-3 space-y-2 text-sm">
+          {toc.map((h) => (
+            <li class={h.depth === 3 ? "pl-4" : ""}>
+              <a href={`#${h.slug}`} class="transition hover:text-accent">{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+  <div class="post max-w-3xl">
+    <Content />
+  </div>
+</div>
+
   </article>
 </BaseLayout>
 
@@ -69,6 +84,11 @@ const { title, description, date, updated, category } = post.data;
     font-size: 1.2rem;
     font-weight: 800;
     line-height: 1.4;
+  }
+
+  .post h2,
+  .post h3 {
+    scroll-margin-top: 1rem;
   }
 
   .post a {

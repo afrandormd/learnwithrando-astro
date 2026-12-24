@@ -13,6 +13,7 @@ const blog = defineCollection({
     updated: z.coerce.date().optional(),
     category: z.string().optional(),
     draft: z.boolean().default(false),
+    tableOfContents: z.boolean().default(false),
   }),
 });
 
