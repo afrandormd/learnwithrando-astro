@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
+import mermaid from 'astro-mermaid';
 
 export default defineConfig({
   // WAJIB diisi: dipakai untuk sitemap dan canonical URL (SEO)
@@ -10,6 +11,7 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   integrations: [
+    mermaid(),
     starlight({
       title: 'LearnWithRando',
       description: 'Blog, Wiki, dan cheatsheet pribadi.',
@@ -26,14 +28,33 @@ export default defineConfig({
         { label: 'Home', link: '/' },
         {
           label: 'Wiki',
+          collapsed: true,
           items: [
-            { label: 'Programming', 
+            {
+              label: 'Programming',
+              collapsed: true,
               items: [
-                { label: 'Golang', items: [{ autogenerate: { directory: 'wiki/programming/golang' } }] },
-              ] 
+                {
+                  label: 'Languages',
+                  collapsed: true,
+                  items: [
+                    { label: 'Golang', collapsed: true, items: [{ autogenerate: { directory: 'wiki/programming/languages/golang' } }] },
+                    { label: 'Python', collapsed: true, items: [{ autogenerate: { directory: 'wiki/programming/languages/python' } }] },
+                  ],
+                },
+                {
+                  label: 'API',
+                  collapsed: true,
+                  items: [
+                    'wiki/programming/api/00-konsep-integrasi-aplikasi',
+                    'wiki/programming/api/01-pengenalan-api',
+                    { label: 'RESTful API', collapsed: true, items: [{ autogenerate: { directory: 'wiki/programming/API/restful-api' } }] },
+                  ],
+                },
+              ]
             },
-            { label: 'Linux', items: [{ autogenerate: { directory: 'wiki/linux' } }] },
-            { label: 'Testing', items: [{ autogenerate: { directory: 'wiki/testing' } }] },
+            { label: 'Linux', collapsed: true, items: [{ autogenerate: { directory: 'wiki/linux' } }] },
+            { label: 'Testing', collapsed: true, items: [{ autogenerate: { directory: 'wiki/testing' } }] },
           ],
         },
         { label: 'Cheatsheets', link: '/cheatsheets' },
